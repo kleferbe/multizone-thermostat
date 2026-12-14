@@ -245,7 +245,7 @@ class MultiZoneThermostat(ClimateEntity, RestoreEntity):
         self._filter_resolution = filter_resolution
         self._kf_temp = None
         self._temp_precision = precision
-        self._attr_temperature_unit = unit
+        self._attr_native_temperature_unit = unit
 
         self._hvac_mode = HVACMode.OFF
         self._hvac_mode_init = initial_hvac_mode
@@ -660,11 +660,13 @@ class MultiZoneThermostat(ClimateEntity, RestoreEntity):
 
         # no ukf filter
         if mode == 0:
-            self._current_temperature = self.current_temperature
+            self._current_temperature = self.native_current_temperature
             self._kf_temp = None
             if self._active_hvac_setting:
                 self._active_hvac_setting.current_state = None
-                self._active_hvac_setting.current_temperature = self.current_temperature
+                self._active_hvac_setting.current_temperature = (
+                    self.native_current_temperature
+                )
         else:
             cycle_time = 60  # dt is updated when calling predict
 
@@ -1952,8 +1954,8 @@ class MultiZoneThermostat(ClimateEntity, RestoreEntity):
         return data
 
     @property
-    def current_temperature(self) -> float | None:
-        """Return the sensor temperature."""
+    def native_current_temperature(self) -> float | None:
+        """Return the sensor temperature in the device unit."""
         return self.room_current_temperature
 
     @property
@@ -1988,8 +1990,8 @@ class MultiZoneThermostat(ClimateEntity, RestoreEntity):
         )
 
     @property
-    def target_temperature(self) -> float | None:
-        """Return the temperature we try to reach."""
+    def native_target_temperature(self) -> float | None:
+        """Return the temperature we try to reach, in the device unit."""
         return self.room_target_temperature
 
     @property
